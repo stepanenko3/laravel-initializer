@@ -31,20 +31,26 @@ class PublishTag extends Action
             throw new InvalidArgumentException('Invalid publishable argument.');
         }
 
+        $errors = [];
+        $failed = false;
+
         foreach ($this->arguments as $argument) {
             $this->currentArgument = $argument;
 
-            $errors = [];
-            parent::__invoke();
+            if (!parent::__invoke()) {
+                $failed = true;
 
-            if ($this->errorMessage) {
-                $errors[] = $this->errorMessage;
+                if ($this->errorMessage) {
+                    $errors[] = $this->errorMessage;
+                }
             }
         }
 
-        $this->errorMessage = implode(PHP_EOL, $errors);
+        // One failed publish fails the step, even when a later one succeeds.
+        $this->failed = $failed;
+        $this->errorMessage = $errors ? implode(PHP_EOL, $errors) : null;
 
-        return true;
+        return !$failed;
     }
 
     public function title(): string

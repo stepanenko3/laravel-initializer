@@ -5,6 +5,7 @@ namespace Stepanenko3\LaravelInitializer\Jobs\Supervisor;
 use Illuminate\Bus\Queueable;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 abstract class MakeSupervisorConfig
 {
@@ -34,12 +35,14 @@ abstract class MakeSupervisorConfig
      */
     public function handle(): string
     {
-        file_put_contents(
-            $this->path . $this->fileName,
-            $this->makeSupervisorConfig($this->processName, $this->params)
-        );
+        // The path may be given with or without a trailing slash.
+        $file = rtrim($this->path, '/') . '/' . $this->fileName;
 
-        return 'Supervisor config file created. Path: ' . $this->path . $this->fileName;
+        if (file_put_contents($file, $this->makeSupervisorConfig($this->processName, $this->params)) === false) {
+            throw new RuntimeException("Could not write the supervisor config [{$file}].");
+        }
+
+        return 'Supervisor config file created. Path: ' . $file;
     }
 
     protected function makeSupervisorConfig(string $programName, array $data): string
