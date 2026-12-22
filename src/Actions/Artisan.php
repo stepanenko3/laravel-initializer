@@ -16,12 +16,14 @@ class Artisan extends Action
 
     public function title(): string
     {
-        $aboutCommand = $this->getArtisanCommnad()
-            ->getApplication()
-            ->find($this->command)
-            ->getDescription();
+        $application = $this->getArtisanCommnad()->getApplication();
 
-        return "<comment>artisan</comment> {$this->command} ({$aboutCommand})";
+        // An unknown command fails when it runs; the title must not throw.
+        $about = $application?->has($this->command)
+            ? $application->find($this->command)->getDescription()
+            : '';
+
+        return "<comment>artisan</comment> {$this->command}" . ($about ? " ({$about})" : '');
     }
 
     public function run(): bool

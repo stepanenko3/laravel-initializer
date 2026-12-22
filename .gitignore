@@ -25,6 +25,7 @@ yarn-error.log
 .env.backup
 phpunit.xml
 .phpunit.result.cache
+.phpunit.cache
 docker-compose.override.yml
 Homestead.json
 Homestead.yaml
